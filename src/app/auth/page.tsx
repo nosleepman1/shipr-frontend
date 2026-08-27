@@ -168,17 +168,15 @@ export default function AuthPage() {
 
           {/* Social OAuth buttons */}
           <div className="grid grid-cols-2 gap-3">
-            <button
-              type="button"
-              onClick={() => alert("GitHub OAuth will be enabled once client ID is configured in .env")}
+            <a
+              href="http://localhost:8080/api/v1/auth/oauth/github"
               className="flex items-center justify-center gap-2 rounded-lg border border-slate-800 bg-slate-950/60 py-2 text-xs font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition-colors"
             >
               <Github className="h-4 w-4" />
               GitHub
-            </button>
-            <button
-              type="button"
-              onClick={() => alert("Google OAuth will be enabled once client ID is configured in .env")}
+            </a>
+            <a
+              href="http://localhost:8080/api/v1/auth/oauth/google"
               className="flex items-center justify-center gap-2 rounded-lg border border-slate-800 bg-slate-950/60 py-2 text-xs font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition-colors"
             >
               <svg className="h-4 w-4" viewBox="0 0 24 24">
@@ -188,7 +186,7 @@ export default function AuthPage() {
                 />
               </svg>
               Google
-            </button>
+            </a>
           </div>
         </div>
       </div>

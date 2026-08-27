@@ -17,7 +17,7 @@ import {
 } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import { api } from "@/lib/api";
-import { Workspace, Project } from "@/types";
+import { Workspace, Project, WorkspaceSubscription } from "@/types";
 
 export default function DashboardPage() {
   const router = useRouter();
@@ -25,6 +25,8 @@ export default function DashboardPage() {
   const [selectedWorkspaceId, setSelectedWorkspaceId] = useState<string | null>(null);
   const [showNewWorkspaceModal, setShowNewWorkspaceModal] = useState(false);
   const [showNewProjectModal, setShowNewProjectModal] = useState(false);
+  const [showBillingModal, setShowBillingModal] = useState(false);
+  const [subscribing, setSubscribing] = useState(false);
   const [newWorkspaceName, setNewWorkspaceName] = useState("");
   const [newProjectName, setNewProjectName] = useState("");
 
@@ -40,6 +42,32 @@ export default function DashboardPage() {
   // Set default selected workspace
   const activeWorkspaceId = selectedWorkspaceId || (workspaces.length > 0 ? workspaces[0].id : null);
   const activeWorkspace = workspaces.find((w) => w.id === activeWorkspaceId);
+
+  // Fetch Subscription for active Workspace
+  const { data: subscription } = useQuery<WorkspaceSubscription>({
+    queryKey: ["subscription", activeWorkspaceId],
+    queryFn: async () => {
+      if (!activeWorkspaceId) return null;
+      const res = await api.get(`/billing/workspaces/${activeWorkspaceId}/subscription`);
+      return res.data;
+    },
+    enabled: !!activeWorkspaceId,
+  });
+
+  const handleSubscribe = async (planSlug: string) => {
+    if (!activeWorkspaceId) return;
+    setSubscribing(true);
+    try {
+      const res = await api.post(`/billing/workspaces/${activeWorkspaceId}/subscribe`, { plan_slug: planSlug });
+      if (res.data.checkout_url) {
+        window.location.href = res.data.checkout_url;
+      }
+    } catch (err: any) {
+      alert("Failed to initiate PayDunya checkout: " + (err.response?.data?.error || err.message));
+    } finally {
+      setSubscribing(false);
+    }
+  };
 
   // Fetch Projects in active Workspace
   const { data: workspaceData, isLoading: loadingProjects } = useQuery({
@@ -114,13 +142,25 @@ export default function DashboardPage() {
             </div>
           </div>
 
-          <button
-            onClick={() => setShowNewProjectModal(true)}
-            className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-sm font-semibold shadow-md shadow-blue-600/20 transition-all cursor-pointer"
-          >
-            <FolderPlus className="h-4 w-4" />
-            Create Project
-          </button>
+          <div className="flex items-center gap-3">
+            {/* PayDunya Billing Upgrade Button */}
+            <button
+              onClick={() => setShowBillingModal(true)}
+              className="flex items-center gap-2 px-3.5 py-2.5 rounded-xl border border-amber-500/30 bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 text-xs font-semibold shadow-sm transition-all cursor-pointer"
+            >
+              <Sparkles className="h-4 w-4 text-amber-400" />
+              <span>Plan: {subscription?.plan_name || "Starter (Free)"}</span>
+              <span className="bg-amber-400/20 text-amber-300 px-1.5 py-0.5 rounded text-[10px] uppercase font-bold">Upgrade</span>
+            </button>
+
+            <button
+              onClick={() => setShowNewProjectModal(true)}
+              className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-sm font-semibold shadow-md shadow-blue-600/20 transition-all cursor-pointer"
+            >
+              <FolderPlus className="h-4 w-4" />
+              Create Project
+            </button>
+          </div>
         </div>
 
         {/* Workspace Resource Summary */}
@@ -131,7 +171,7 @@ export default function DashboardPage() {
               <span>Workspace Allocation</span>
             </div>
             <div className="text-2xl font-bold text-slate-100">
-              {activeWorkspace?.max_cpus || "2.0"} <span className="text-xs text-slate-400 font-normal">vCPUs</span>
+              {subscription?.max_cpus || activeWorkspace?.max_cpus || "0.5"} <span className="text-xs text-slate-400 font-normal">vCPUs</span>
             </div>
             <p className="text-xs text-slate-500 mt-1">Resource limit per container node</p>
           </div>
@@ -142,7 +182,7 @@ export default function DashboardPage() {
               <span>Max Memory</span>
             </div>
             <div className="text-2xl font-bold text-slate-100">
-              {activeWorkspace?.max_memory_mb || 2048} <span className="text-xs text-slate-400 font-normal">MB</span>
+              {subscription?.max_memory_mb || activeWorkspace?.max_memory_mb || 512} <span className="text-xs text-slate-400 font-normal">MB</span>
             </div>
             <p className="text-xs text-slate-500 mt-1">Dedicated RAM pool</p>
           </div>
@@ -159,44 +199,41 @@ export default function DashboardPage() {
 
         {/* Projects Grid Section */}
         <div>
-          <div className="flex items-center justify-between mb-5">
-            <h3 className="text-lg font-bold text-slate-100 flex items-center gap-2">
-              <Layers className="h-5 w-5 text-blue-400" />
-              Projects in {activeWorkspace?.name || "Workspace"}
-            </h3>
-            <span className="text-xs text-slate-500">{projects.length} project(s)</span>
+          <div className="flex items-center justify-between mb-4">
+            <h3 className="text-lg font-bold text-white">Projects</h3>
+            <span className="text-xs text-slate-500">{projects.length} environment(s) running</span>
           </div>
 
           {loadingProjects ? (
-            <div className="text-center py-16 text-slate-500">Loading projects...</div>
+            <div className="py-16 text-center text-slate-500">Loading workspace projects...</div>
           ) : projects.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-slate-800 p-12 text-center flex flex-col items-center justify-center">
-              <div className="h-12 w-12 rounded-xl bg-slate-900 flex items-center justify-center text-slate-500 mb-4">
+            <div className="rounded-2xl border border-dashed border-slate-800 bg-slate-900/20 p-12 text-center">
+              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-slate-800/50 text-slate-400 mb-4">
                 <Boxes className="h-6 w-6" />
               </div>
-              <h4 className="text-base font-semibold text-slate-300 mb-1">No projects in this workspace yet</h4>
-              <p className="text-xs text-slate-500 max-w-sm mb-5">
-                Projects allow grouping related microservices, frontends, APIs and background workers.
+              <h4 className="text-base font-semibold text-slate-200">No projects yet</h4>
+              <p className="text-xs text-slate-500 max-w-sm mx-auto mt-1 mb-5">
+                Create a project to group your backend APIs, frontend apps and database services.
               </p>
               <button
                 onClick={() => setShowNewProjectModal(true)}
-                className="flex items-center gap-2 px-4 py-2 rounded-lg bg-blue-600 text-xs font-semibold text-white hover:bg-blue-500 transition-colors"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-xs font-semibold text-white transition-colors"
               >
-                <Plus className="h-3.5 w-3.5" />
-                Create your first project
+                <FolderPlus className="h-4 w-4" />
+                Create First Project
               </button>
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
               {projects.map((proj) => (
                 <Link
                   key={proj.id}
                   href={`/projects/${proj.id}`}
-                  className="group rounded-xl border border-slate-800 bg-slate-900/50 hover:bg-slate-900/90 hover:border-slate-700 p-5 transition-all flex flex-col justify-between"
+                  className="group relative rounded-2xl border border-slate-800/80 bg-slate-900/40 p-5 hover:border-slate-700 hover:bg-slate-900/70 transition-all flex flex-col justify-between"
                 >
                   <div>
-                    <div className="flex items-center justify-between mb-3">
-                      <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-500/10 text-blue-400 group-hover:bg-blue-600 group-hover:text-white transition-colors">
+                    <div className="flex items-center justify-between mb-4">
+                      <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-500/10 text-blue-400 group-hover:bg-blue-500/20 group-hover:text-blue-300 transition-colors">
                         <Boxes className="h-5 w-5" />
                       </div>
                       <ArrowUpRight className="h-4 w-4 text-slate-600 group-hover:text-slate-200 transition-colors" />
@@ -222,6 +259,106 @@ export default function DashboardPage() {
           )}
         </div>
       </main>
+
+      {/* Modal: PayDunya SaaS Billing & Plans */}
+      {showBillingModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md p-4">
+          <div className="w-full max-w-2xl rounded-2xl border border-slate-800 bg-slate-900 p-6 shadow-2xl">
+            <div className="flex items-center justify-between mb-2">
+              <h3 className="text-xl font-bold text-white flex items-center gap-2">
+                <Sparkles className="h-5 w-5 text-amber-400" />
+                Upgrade Workspace Plan
+              </h3>
+              <button
+                onClick={() => setShowBillingModal(false)}
+                className="text-slate-500 hover:text-slate-300 text-sm"
+              >
+                ✕
+              </button>
+            </div>
+            <p className="text-xs text-slate-400 mb-6">
+              Paiement instantané et sécurisé via **PayDunya** (Wave, Orange Money, Free Money et Carte Bancaire).
+            </p>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+              {/* Starter Free */}
+              <div className="rounded-xl border border-slate-800 bg-slate-950/60 p-4 flex flex-col justify-between">
+                <div>
+                  <h4 className="font-bold text-sm text-slate-200">Starter</h4>
+                  <div className="text-lg font-bold text-white my-2">Gratuit</div>
+                  <ul className="text-[11px] text-slate-400 space-y-1.5">
+                    <li>✓ 1 Application</li>
+                    <li>✓ 0.5 vCPU / 512MB RAM</li>
+                    <li>✓ Sous-domaine shipr.local</li>
+                  </ul>
+                </div>
+                <button
+                  disabled
+                  className="w-full mt-4 py-1.5 rounded-lg border border-slate-800 text-[11px] font-semibold text-slate-500"
+                >
+                  Plan Actuel
+                </button>
+              </div>
+
+              {/* Pro Developer */}
+              <div className="rounded-xl border-2 border-blue-500 bg-blue-950/20 p-4 flex flex-col justify-between relative">
+                <span className="absolute -top-2.5 right-3 bg-blue-600 text-white text-[9px] font-bold px-2 py-0.5 rounded-full uppercase">
+                  Recommandé
+                </span>
+                <div>
+                  <h4 className="font-bold text-sm text-blue-400">Pro Developer</h4>
+                  <div className="text-lg font-bold text-white my-2">
+                    15 000 <span className="text-xs text-slate-400 font-normal">XOF/mois</span>
+                  </div>
+                  <ul className="text-[11px] text-slate-300 space-y-1.5">
+                    <li>✓ 5 Applications</li>
+                    <li>✓ 2.0 vCPUs / 2048MB RAM</li>
+                    <li>✓ Domaines personnalisés SSL</li>
+                    <li>✓ Logs illimités</li>
+                  </ul>
+                </div>
+                <button
+                  onClick={() => handleSubscribe("pro")}
+                  disabled={subscribing}
+                  className="w-full mt-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-[11px] font-semibold text-white transition-colors cursor-pointer shadow-md shadow-blue-600/30"
+                >
+                  {subscribing ? "Redirection..." : "Payer avec PayDunya"}
+                </button>
+              </div>
+
+              {/* Enterprise */}
+              <div className="rounded-xl border border-slate-800 bg-slate-950/60 p-4 flex flex-col justify-between">
+                <div>
+                  <h4 className="font-bold text-sm text-amber-400">Team / Enterprise</h4>
+                  <div className="text-lg font-bold text-white my-2">
+                    60 000 <span className="text-xs text-slate-400 font-normal">XOF/mois</span>
+                  </div>
+                  <ul className="text-[11px] text-slate-400 space-y-1.5">
+                    <li>✓ 25 Applications</li>
+                    <li>✓ 8.0 vCPUs / 8192MB RAM</li>
+                    <li>✓ File de build prioritaire</li>
+                    <li>✓ Isolation réseau dédiée</li>
+                  </ul>
+                </div>
+                <button
+                  onClick={() => handleSubscribe("enterprise")}
+                  disabled={subscribing}
+                  className="w-full mt-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-semibold text-slate-200 transition-colors cursor-pointer"
+                >
+                  {subscribing ? "Redirection..." : "Payer avec PayDunya"}
+                </button>
+              </div>
+            </div>
+
+            <div className="flex items-center justify-between pt-3 border-t border-slate-800/80 text-[11px] text-slate-500">
+              <span className="flex items-center gap-2">
+                🔒 Paiement sécurisé par <strong>PayDunya</strong>
+              </span>
+              <span>Wave • Orange Money • Free Money • Carte Visa/MasterCard</span>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Modal: New Workspace */}
       {showNewWorkspaceModal && (

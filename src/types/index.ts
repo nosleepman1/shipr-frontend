@@ -100,3 +100,31 @@ export interface ContainerMetrics {
   memory_percent: number;
   timestamp: string;
 }
+
+export interface Plan {
+  id: string;
+  name: string;
+  slug: string;
+  description: string;
+  price_xof: number;
+  price_usd: number;
+  max_applications: number;
+  max_cpus: number;
+  max_memory_mb: number;
+  custom_domains_allowed: boolean;
+  is_active: boolean;
+}
+
+export interface WorkspaceSubscription {
+  id?: string;
+  workspace_id?: string;
+  plan_id?: string;
+  plan_name: string;
+  plan_slug: string;
+  status: string;
+  max_applications: number;
+  max_cpus: number;
+  max_memory_mb: number;
+  custom_domains_allowed: boolean;
+  current_period_end?: string;
+}
