@@ -9,7 +9,6 @@ import {
   Plus,
   GitBranch,
   Globe,
-  Activity,
   Cpu,
   HardDrive,
   Clock,
@@ -42,8 +41,8 @@ export default function ProjectDetailsPage() {
     switch (status) {
       case "running":
         return (
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-            <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 dark:bg-emerald-400 animate-pulse"></span>
             Running
           </span>
         );
@@ -52,21 +51,20 @@ export default function ProjectDetailsPage() {
       case "deploying":
       case "queued":
         return (
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-500/10 text-blue-400 border border-blue-500/20">
-            <span className="h-1.5 w-1.5 rounded-full bg-blue-400 animate-spin"></span>
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20">
+            <span className="h-1.5 w-1.5 rounded-full bg-blue-500 dark:bg-blue-400 animate-spin"></span>
             {status.toUpperCase()}
           </span>
         );
       case "failed":
         return (
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-red-500/10 text-red-400 border border-red-500/20">
-            <span className="h-1.5 w-1.5 rounded-full bg-red-400"></span>
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-red-500/10 text-red-600 dark:text-red-400 border border-red-500/20">
             Failed
           </span>
         );
       default:
         return (
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-800 text-slate-400">
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-muted text-muted-foreground border border-border">
             Idle
           </span>
         );
@@ -74,108 +72,121 @@ export default function ProjectDetailsPage() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col">
+    <div className="min-h-screen bg-background text-foreground flex flex-col transition-colors">
       <Navbar />
 
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {/* Header Breadcrumb */}
-        <div className="mb-6 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <Link
-              href="/dashboard"
-              className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-800 bg-slate-900 text-slate-400 hover:text-white transition-colors"
-            >
-              <ArrowLeft className="h-4 w-4" />
-            </Link>
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="text-xs font-medium text-slate-500">Project /</span>
-                <h2 className="text-xl font-bold text-white">{project?.name || "Loading..."}</h2>
+        {/* Breadcrumb & Navigation */}
+        <div className="flex items-center gap-2 text-xs text-muted-foreground mb-6">
+          <Link href="/dashboard" className="hover:text-foreground flex items-center gap-1">
+            <ArrowLeft className="h-3 w-3" /> Workspaces
+          </Link>
+          <span>/</span>
+          <span className="text-foreground font-semibold">{project?.name || "Project"}</span>
+        </div>
+
+        {/* Project Header */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-border mb-8">
+          <div>
+            <div className="flex items-center gap-3">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-500/10 text-blue-500">
+                <Boxes className="h-5 w-5" />
               </div>
-              <p className="text-xs text-slate-500 font-mono">{project?.slug}</p>
+              <div>
+                <h1 className="text-2xl font-bold text-foreground">{project?.name}</h1>
+                <p className="text-xs text-muted-foreground font-mono">{project?.slug}</p>
+              </div>
             </div>
           </div>
 
-          <Link
-            href={`/projects/${projectId}/new-app`}
-            className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-sm font-semibold shadow-md shadow-blue-600/20 transition-all"
-          >
-            <Plus className="h-4 w-4" />
-            Deploy New Application
-          </Link>
+          <div className="flex items-center gap-3">
+            <Link
+              href={`/projects/${projectId}/new-app`}
+              className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-sm font-semibold shadow-md shadow-blue-600/20 transition-all cursor-pointer"
+            >
+              <Plus className="h-4 w-4" />
+              New Application
+            </Link>
+          </div>
         </div>
 
         {/* Applications List */}
         <div>
           <div className="flex items-center justify-between mb-4">
-            <h3 className="text-sm font-bold uppercase tracking-wider text-slate-400">
-              Deployed Applications ({applications.length})
-            </h3>
+            <h3 className="text-lg font-bold text-foreground">Applications</h3>
+            <span className="text-xs text-muted-foreground">{applications.length} service(s)</span>
           </div>
 
           {isLoading ? (
-            <div className="text-center py-16 text-slate-500">Loading applications...</div>
+            <div className="py-16 text-center text-muted-foreground">Loading applications...</div>
           ) : applications.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-slate-800 p-12 text-center flex flex-col items-center justify-center">
-              <div className="h-12 w-12 rounded-xl bg-slate-900 flex items-center justify-center text-slate-500 mb-4">
-                <Boxes className="h-6 w-6" />
+            <div className="rounded-2xl border border-dashed border-border bg-card/40 p-12 text-center">
+              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-muted text-muted-foreground mb-4">
+                <Terminal className="h-6 w-6" />
               </div>
-              <h4 className="text-base font-semibold text-slate-300 mb-1">No applications deployed yet</h4>
-              <p className="text-xs text-slate-500 max-w-sm mb-5">
-                Shipr supports Laravel, Spring Boot, NestJS, React, Python, or raw Dockerfiles with Nixpacks zero-config build.
+              <h4 className="text-base font-semibold text-foreground">No applications deployed yet</h4>
+              <p className="text-xs text-muted-foreground max-w-sm mx-auto mt-1 mb-5">
+                Deploy your first backend API, Next.js frontend or database container from any Git repository.
               </p>
               <Link
                 href={`/projects/${projectId}/new-app`}
-                className="flex items-center gap-2 px-4 py-2 rounded-lg bg-blue-600 text-xs font-semibold text-white hover:bg-blue-500 transition-colors"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-xs font-semibold text-white transition-colors cursor-pointer shadow-sm"
               >
-                <Plus className="h-3.5 w-3.5" />
-                Deploy your first app
+                <Plus className="h-4 w-4" />
+                Deploy First Application
               </Link>
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
               {applications.map((app) => (
-                <div
+                <Link
                   key={app.id}
-                  onClick={() => router.push(`/apps/${app.id}`)}
-                  className="cursor-pointer group rounded-xl border border-slate-800 bg-slate-900/50 hover:bg-slate-900/90 hover:border-slate-700 p-5 transition-all flex flex-col justify-between"
+                  href={`/apps/${app.id}`}
+                  className="group relative rounded-2xl border border-border bg-card p-5 hover:border-primary/50 hover:shadow-md transition-all flex flex-col justify-between"
                 >
                   <div>
                     <div className="flex items-center justify-between mb-3">
-                      <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-indigo-500/10 text-indigo-400 group-hover:bg-blue-600 group-hover:text-white transition-colors">
-                        <Boxes className="h-5 w-5" />
-                      </div>
-                      {getStatusBadge(app.status)}
+                      <h4 className="text-base font-bold text-foreground group-hover:text-primary transition-colors truncate pr-2">
+                        {app.name}
+                      </h4>
+                      {getStatusBadge(app.status || "idle")}
                     </div>
 
-                    <h4 className="text-base font-bold text-slate-200 group-hover:text-white transition-colors">
-                      {app.name}
-                    </h4>
+                    <div className="space-y-1.5 text-xs text-muted-foreground">
+                      <div className="flex items-center gap-2 truncate">
+                        <GitBranch className="h-3.5 w-3.5 text-blue-500" />
+                        <span className="truncate">{app.git_repository_url}</span>
+                        <span className="font-mono text-[11px] bg-muted px-1.5 py-0.5 rounded text-foreground">
+                          {app.git_branch}
+                        </span>
+                      </div>
 
-                    <div className="flex items-center gap-2 text-xs text-slate-400 mt-2">
-                      <GitBranch className="h-3.5 w-3.5 text-slate-500" />
-                      <span className="font-mono text-[11px] truncate max-w-[200px]">{app.git_branch}</span>
-                      <span className="rounded bg-slate-800 px-1.5 py-0.5 text-[10px] uppercase font-mono text-slate-400">
-                        {app.build_pack}
-                      </span>
+                      <div className="flex items-center gap-2">
+                        <Globe className="h-3.5 w-3.5 text-emerald-500" />
+                        <span className="font-mono text-[11px] text-foreground/90 truncate">
+                          {app.name.toLowerCase()}.shipr.local
+                        </span>
+                      </div>
                     </div>
                   </div>
 
-                  <div className="mt-6 pt-3 border-t border-slate-800/60 flex items-center justify-between text-xs text-slate-400">
-                    <div className="flex items-center gap-3 font-mono text-[11px] text-slate-400">
+                  <div className="mt-6 pt-3 border-t border-border flex items-center justify-between text-xs text-muted-foreground">
+                    <div className="flex items-center gap-3">
                       <span className="flex items-center gap-1">
-                        <Cpu className="h-3 w-3 text-slate-500" /> {app.cpu_limit || 0.5} CPU
+                        <Cpu className="h-3.5 w-3.5 text-muted-foreground" />
+                        {app.cpu_limit || "0.5"} vCPU
                       </span>
                       <span className="flex items-center gap-1">
-                        <HardDrive className="h-3 w-3 text-slate-500" /> {app.memory_limit_mb || 512} MB
+                        <HardDrive className="h-3.5 w-3.5 text-muted-foreground" />
+                        {app.memory_limit_mb || 512}MB
                       </span>
                     </div>
 
-                    <span className="text-blue-400 group-hover:underline text-[11px] font-medium">
-                      Overview &rarr;
+                    <span className="text-blue-500 group-hover:underline text-[11px] font-medium flex items-center gap-1">
+                      Dashboard <ExternalLink className="h-3 w-3" />
                     </span>
                   </div>
-                </div>
+                </Link>
               ))}
             </div>
           )}

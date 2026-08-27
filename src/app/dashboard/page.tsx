@@ -11,7 +11,6 @@ import {
   Boxes,
   Plus,
   Server,
-  Shield,
   Clock,
   Sparkles,
 } from "lucide-react";
@@ -111,19 +110,19 @@ export default function DashboardPage() {
   });
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col">
+    <div className="min-h-screen bg-background text-foreground flex flex-col transition-colors">
       <Navbar />
 
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Workspace Selector Bar */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-800/80 mb-8">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-border mb-8">
           <div>
-            <span className="text-xs uppercase tracking-wider text-blue-400 font-bold">Active Workspace</span>
+            <span className="text-xs uppercase tracking-wider text-blue-500 font-bold">Active Workspace</span>
             <div className="flex items-center gap-3 mt-1">
               <select
                 value={activeWorkspaceId || ""}
                 onChange={(e) => setSelectedWorkspaceId(e.target.value)}
-                className="bg-slate-900 border border-slate-800 text-white font-semibold text-lg rounded-lg px-3 py-1.5 focus:outline-none focus:border-blue-500"
+                className="bg-card border border-border text-foreground font-semibold text-lg rounded-lg px-3 py-1.5 focus:outline-none focus:border-blue-500 shadow-sm"
               >
                 {workspaces.map((w) => (
                   <option key={w.id} value={w.id}>
@@ -134,7 +133,7 @@ export default function DashboardPage() {
 
               <button
                 onClick={() => setShowNewWorkspaceModal(true)}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-800 bg-slate-900/60 text-xs font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition-colors"
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border bg-card hover:bg-muted text-xs font-medium text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
               >
                 <Plus className="h-3.5 w-3.5" />
                 New Workspace
@@ -146,11 +145,11 @@ export default function DashboardPage() {
             {/* PayDunya Billing Upgrade Button */}
             <button
               onClick={() => setShowBillingModal(true)}
-              className="flex items-center gap-2 px-3.5 py-2.5 rounded-xl border border-amber-500/30 bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 text-xs font-semibold shadow-sm transition-all cursor-pointer"
+              className="flex items-center gap-2 px-3.5 py-2.5 rounded-xl border border-amber-500/30 bg-amber-500/10 hover:bg-amber-500/20 text-amber-600 dark:text-amber-300 text-xs font-semibold shadow-sm transition-all cursor-pointer"
             >
-              <Sparkles className="h-4 w-4 text-amber-400" />
+              <Sparkles className="h-4 w-4 text-amber-500 dark:text-amber-400" />
               <span>Plan: {subscription?.plan_name || "Starter (Free)"}</span>
-              <span className="bg-amber-400/20 text-amber-300 px-1.5 py-0.5 rounded text-[10px] uppercase font-bold">Upgrade</span>
+              <span className="bg-amber-400/20 text-amber-600 dark:text-amber-300 px-1.5 py-0.5 rounded text-[10px] uppercase font-bold">Upgrade</span>
             </button>
 
             <button
@@ -165,59 +164,59 @@ export default function DashboardPage() {
 
         {/* Workspace Resource Summary */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-5 mb-10">
-          <div className="rounded-xl border border-slate-800/80 bg-slate-900/40 p-5 backdrop-blur-sm">
-            <div className="flex items-center gap-3 text-slate-400 text-xs mb-2">
-              <Server className="h-4 w-4 text-blue-400" />
+          <div className="rounded-xl border border-border bg-card p-5 shadow-sm">
+            <div className="flex items-center gap-3 text-muted-foreground text-xs mb-2">
+              <Server className="h-4 w-4 text-blue-500" />
               <span>Workspace Allocation</span>
             </div>
-            <div className="text-2xl font-bold text-slate-100">
-              {subscription?.max_cpus || activeWorkspace?.max_cpus || "0.5"} <span className="text-xs text-slate-400 font-normal">vCPUs</span>
+            <div className="text-2xl font-bold text-foreground">
+              {subscription?.max_cpus || activeWorkspace?.max_cpus || "0.5"} <span className="text-xs text-muted-foreground font-normal">vCPUs</span>
             </div>
-            <p className="text-xs text-slate-500 mt-1">Resource limit per container node</p>
+            <p className="text-xs text-muted-foreground mt-1">Resource limit per container node</p>
           </div>
 
-          <div className="rounded-xl border border-slate-800/80 bg-slate-900/40 p-5 backdrop-blur-sm">
-            <div className="flex items-center gap-3 text-slate-400 text-xs mb-2">
-              <Layers className="h-4 w-4 text-indigo-400" />
+          <div className="rounded-xl border border-border bg-card p-5 shadow-sm">
+            <div className="flex items-center gap-3 text-muted-foreground text-xs mb-2">
+              <Layers className="h-4 w-4 text-indigo-500" />
               <span>Max Memory</span>
             </div>
-            <div className="text-2xl font-bold text-slate-100">
-              {subscription?.max_memory_mb || activeWorkspace?.max_memory_mb || 512} <span className="text-xs text-slate-400 font-normal">MB</span>
+            <div className="text-2xl font-bold text-foreground">
+              {subscription?.max_memory_mb || activeWorkspace?.max_memory_mb || 512} <span className="text-xs text-muted-foreground font-normal">MB</span>
             </div>
-            <p className="text-xs text-slate-500 mt-1">Dedicated RAM pool</p>
+            <p className="text-xs text-muted-foreground mt-1">Dedicated RAM pool</p>
           </div>
 
-          <div className="rounded-xl border border-slate-800/80 bg-slate-900/40 p-5 backdrop-blur-sm">
-            <div className="flex items-center gap-3 text-slate-400 text-xs mb-2">
-              <Boxes className="h-4 w-4 text-emerald-400" />
+          <div className="rounded-xl border border-border bg-card p-5 shadow-sm">
+            <div className="flex items-center gap-3 text-muted-foreground text-xs mb-2">
+              <Boxes className="h-4 w-4 text-emerald-500" />
               <span>Active Projects</span>
             </div>
-            <div className="text-2xl font-bold text-slate-100">{projects.length}</div>
-            <p className="text-xs text-slate-500 mt-1">Organized software environments</p>
+            <div className="text-2xl font-bold text-foreground">{projects.length}</div>
+            <p className="text-xs text-muted-foreground mt-1">Organized software environments</p>
           </div>
         </div>
 
         {/* Projects Grid Section */}
         <div>
           <div className="flex items-center justify-between mb-4">
-            <h3 className="text-lg font-bold text-white">Projects</h3>
-            <span className="text-xs text-slate-500">{projects.length} environment(s) running</span>
+            <h3 className="text-lg font-bold text-foreground">Projects</h3>
+            <span className="text-xs text-muted-foreground">{projects.length} environment(s) running</span>
           </div>
 
           {loadingProjects ? (
-            <div className="py-16 text-center text-slate-500">Loading workspace projects...</div>
+            <div className="py-16 text-center text-muted-foreground">Loading workspace projects...</div>
           ) : projects.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-slate-800 bg-slate-900/20 p-12 text-center">
-              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-slate-800/50 text-slate-400 mb-4">
+            <div className="rounded-2xl border border-dashed border-border bg-card/40 p-12 text-center">
+              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-muted text-muted-foreground mb-4">
                 <Boxes className="h-6 w-6" />
               </div>
-              <h4 className="text-base font-semibold text-slate-200">No projects yet</h4>
-              <p className="text-xs text-slate-500 max-w-sm mx-auto mt-1 mb-5">
+              <h4 className="text-base font-semibold text-foreground">No projects yet</h4>
+              <p className="text-xs text-muted-foreground max-w-sm mx-auto mt-1 mb-5">
                 Create a project to group your backend APIs, frontend apps and database services.
               </p>
               <button
                 onClick={() => setShowNewProjectModal(true)}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-xs font-semibold text-white transition-colors"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-xs font-semibold text-white transition-colors cursor-pointer shadow-sm"
               >
                 <FolderPlus className="h-4 w-4" />
                 Create First Project
@@ -229,27 +228,27 @@ export default function DashboardPage() {
                 <Link
                   key={proj.id}
                   href={`/projects/${proj.id}`}
-                  className="group relative rounded-2xl border border-slate-800/80 bg-slate-900/40 p-5 hover:border-slate-700 hover:bg-slate-900/70 transition-all flex flex-col justify-between"
+                  className="group relative rounded-2xl border border-border bg-card p-5 hover:border-primary/50 hover:shadow-md transition-all flex flex-col justify-between"
                 >
                   <div>
                     <div className="flex items-center justify-between mb-4">
-                      <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-500/10 text-blue-400 group-hover:bg-blue-500/20 group-hover:text-blue-300 transition-colors">
+                      <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-500/10 text-blue-500 group-hover:bg-blue-500 group-hover:text-white transition-colors">
                         <Boxes className="h-5 w-5" />
                       </div>
-                      <ArrowUpRight className="h-4 w-4 text-slate-600 group-hover:text-slate-200 transition-colors" />
+                      <ArrowUpRight className="h-4 w-4 text-muted-foreground group-hover:text-foreground transition-colors" />
                     </div>
-                    <h4 className="text-base font-bold text-slate-200 group-hover:text-white transition-colors">
+                    <h4 className="text-base font-bold text-foreground group-hover:text-primary transition-colors">
                       {proj.name}
                     </h4>
-                    <p className="text-xs text-slate-500 mt-1 font-mono">{proj.slug}</p>
+                    <p className="text-xs text-muted-foreground mt-1 font-mono">{proj.slug}</p>
                   </div>
 
-                  <div className="mt-6 pt-3 border-t border-slate-800/60 flex items-center justify-between text-xs text-slate-400">
+                  <div className="mt-6 pt-3 border-t border-border flex items-center justify-between text-xs text-muted-foreground">
                     <span className="flex items-center gap-1.5">
-                      <Clock className="h-3.5 w-3.5 text-slate-500" />
+                      <Clock className="h-3.5 w-3.5" />
                       {new Date(proj.created_at).toLocaleDateString()}
                     </span>
-                    <span className="text-blue-400 group-hover:underline text-[11px] font-medium">
+                    <span className="text-blue-500 group-hover:underline text-[11px] font-medium">
                       Manage Apps &rarr;
                     </span>
                   </div>
@@ -262,31 +261,31 @@ export default function DashboardPage() {
 
       {/* Modal: PayDunya SaaS Billing & Plans */}
       {showBillingModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md p-4">
-          <div className="w-full max-w-2xl rounded-2xl border border-slate-800 bg-slate-900 p-6 shadow-2xl">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 dark:bg-black/80 backdrop-blur-md p-4 animate-in fade-in duration-200">
+          <div className="w-full max-w-2xl rounded-2xl border border-border bg-card p-6 shadow-2xl">
             <div className="flex items-center justify-between mb-2">
-              <h3 className="text-xl font-bold text-white flex items-center gap-2">
-                <Sparkles className="h-5 w-5 text-amber-400" />
+              <h3 className="text-xl font-bold text-foreground flex items-center gap-2">
+                <Sparkles className="h-5 w-5 text-amber-500" />
                 Upgrade Workspace Plan
               </h3>
               <button
                 onClick={() => setShowBillingModal(false)}
-                className="text-slate-500 hover:text-slate-300 text-sm"
+                className="text-muted-foreground hover:text-foreground text-sm cursor-pointer"
               >
                 ✕
               </button>
             </div>
-            <p className="text-xs text-slate-400 mb-6">
-              Paiement instantané et sécurisé via **PayDunya** (Wave, Orange Money, Free Money et Carte Bancaire).
+            <p className="text-xs text-muted-foreground mb-6">
+              Paiement instantané et sécurisé via <strong>PayDunya</strong> (Wave, Orange Money, Free Money et Carte Bancaire).
             </p>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
               {/* Starter Free */}
-              <div className="rounded-xl border border-slate-800 bg-slate-950/60 p-4 flex flex-col justify-between">
+              <div className="rounded-xl border border-border bg-background p-4 flex flex-col justify-between">
                 <div>
-                  <h4 className="font-bold text-sm text-slate-200">Starter</h4>
-                  <div className="text-lg font-bold text-white my-2">Gratuit</div>
-                  <ul className="text-[11px] text-slate-400 space-y-1.5">
+                  <h4 className="font-bold text-sm text-foreground">Starter</h4>
+                  <div className="text-lg font-bold text-foreground my-2">Gratuit</div>
+                  <ul className="text-[11px] text-muted-foreground space-y-1.5">
                     <li>✓ 1 Application</li>
                     <li>✓ 0.5 vCPU / 512MB RAM</li>
                     <li>✓ Sous-domaine shipr.local</li>
@@ -294,23 +293,23 @@ export default function DashboardPage() {
                 </div>
                 <button
                   disabled
-                  className="w-full mt-4 py-1.5 rounded-lg border border-slate-800 text-[11px] font-semibold text-slate-500"
+                  className="w-full mt-4 py-1.5 rounded-lg border border-border text-[11px] font-semibold text-muted-foreground bg-muted/40 cursor-not-allowed"
                 >
                   Plan Actuel
                 </button>
               </div>
 
               {/* Pro Developer */}
-              <div className="rounded-xl border-2 border-blue-500 bg-blue-950/20 p-4 flex flex-col justify-between relative">
+              <div className="rounded-xl border-2 border-blue-500 bg-blue-500/5 p-4 flex flex-col justify-between relative shadow-md">
                 <span className="absolute -top-2.5 right-3 bg-blue-600 text-white text-[9px] font-bold px-2 py-0.5 rounded-full uppercase">
                   Recommandé
                 </span>
                 <div>
-                  <h4 className="font-bold text-sm text-blue-400">Pro Developer</h4>
-                  <div className="text-lg font-bold text-white my-2">
-                    15 000 <span className="text-xs text-slate-400 font-normal">XOF/mois</span>
+                  <h4 className="font-bold text-sm text-blue-600 dark:text-blue-400">Pro Developer</h4>
+                  <div className="text-lg font-bold text-foreground my-2">
+                    15 000 <span className="text-xs text-muted-foreground font-normal">XOF/mois</span>
                   </div>
-                  <ul className="text-[11px] text-slate-300 space-y-1.5">
+                  <ul className="text-[11px] text-foreground/80 space-y-1.5">
                     <li>✓ 5 Applications</li>
                     <li>✓ 2.0 vCPUs / 2048MB RAM</li>
                     <li>✓ Domaines personnalisés SSL</li>
@@ -327,13 +326,13 @@ export default function DashboardPage() {
               </div>
 
               {/* Enterprise */}
-              <div className="rounded-xl border border-slate-800 bg-slate-950/60 p-4 flex flex-col justify-between">
+              <div className="rounded-xl border border-border bg-background p-4 flex flex-col justify-between">
                 <div>
-                  <h4 className="font-bold text-sm text-amber-400">Team / Enterprise</h4>
-                  <div className="text-lg font-bold text-white my-2">
-                    60 000 <span className="text-xs text-slate-400 font-normal">XOF/mois</span>
+                  <h4 className="font-bold text-sm text-amber-600 dark:text-amber-400">Team / Enterprise</h4>
+                  <div className="text-lg font-bold text-foreground my-2">
+                    60 000 <span className="text-xs text-muted-foreground font-normal">XOF/mois</span>
                   </div>
-                  <ul className="text-[11px] text-slate-400 space-y-1.5">
+                  <ul className="text-[11px] text-muted-foreground space-y-1.5">
                     <li>✓ 25 Applications</li>
                     <li>✓ 8.0 vCPUs / 8192MB RAM</li>
                     <li>✓ File de build prioritaire</li>
@@ -343,14 +342,14 @@ export default function DashboardPage() {
                 <button
                   onClick={() => handleSubscribe("enterprise")}
                   disabled={subscribing}
-                  className="w-full mt-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-semibold text-slate-200 transition-colors cursor-pointer"
+                  className="w-full mt-4 py-2 rounded-lg bg-secondary hover:bg-secondary/80 text-[11px] font-semibold text-secondary-foreground transition-colors cursor-pointer"
                 >
                   {subscribing ? "Redirection..." : "Payer avec PayDunya"}
                 </button>
               </div>
             </div>
 
-            <div className="flex items-center justify-between pt-3 border-t border-slate-800/80 text-[11px] text-slate-500">
+            <div className="flex items-center justify-between pt-3 border-t border-border text-[11px] text-muted-foreground">
               <span className="flex items-center gap-2">
                 🔒 Paiement sécurisé par <strong>PayDunya</strong>
               </span>
@@ -362,10 +361,10 @@ export default function DashboardPage() {
 
       {/* Modal: New Workspace */}
       {showNewWorkspaceModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
-          <div className="w-full max-w-md rounded-2xl border border-slate-800 bg-slate-900 p-6 shadow-2xl">
-            <h3 className="text-lg font-bold text-white mb-2">Create New Workspace</h3>
-            <p className="text-xs text-slate-400 mb-5">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 dark:bg-black/80 backdrop-blur-sm p-4 animate-in fade-in duration-200">
+          <div className="w-full max-w-md rounded-2xl border border-border bg-card p-6 shadow-2xl">
+            <h3 className="text-lg font-bold text-foreground mb-2">Create New Workspace</h3>
+            <p className="text-xs text-muted-foreground mb-5">
               Workspaces isolate team members, resource quotas and container networks.
             </p>
             <input
@@ -373,19 +372,19 @@ export default function DashboardPage() {
               placeholder="e.g. Acme Corp Production"
               value={newWorkspaceName}
               onChange={(e) => setNewWorkspaceName(e.target.value)}
-              className="w-full rounded-lg border border-slate-800 bg-slate-950 px-3 py-2.5 text-sm text-slate-200 focus:border-blue-500 focus:outline-none mb-5"
+              className="w-full rounded-lg border border-border bg-background px-3 py-2.5 text-sm text-foreground focus:border-blue-500 focus:outline-none mb-5"
             />
             <div className="flex justify-end gap-3">
               <button
                 onClick={() => setShowNewWorkspaceModal(false)}
-                className="px-4 py-2 rounded-lg border border-slate-800 text-xs font-medium text-slate-400 hover:bg-slate-800"
+                className="px-4 py-2 rounded-lg border border-border text-xs font-medium text-muted-foreground hover:bg-muted cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 onClick={() => createWorkspaceMutation.mutate(newWorkspaceName)}
                 disabled={!newWorkspaceName.trim() || createWorkspaceMutation.isPending}
-                className="px-4 py-2 rounded-lg bg-blue-600 text-xs font-semibold text-white hover:bg-blue-500 disabled:opacity-50"
+                className="px-4 py-2 rounded-lg bg-blue-600 text-xs font-semibold text-white hover:bg-blue-500 disabled:opacity-50 cursor-pointer"
               >
                 Create Workspace
               </button>
@@ -396,10 +395,10 @@ export default function DashboardPage() {
 
       {/* Modal: New Project */}
       {showNewProjectModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
-          <div className="w-full max-w-md rounded-2xl border border-slate-800 bg-slate-900 p-6 shadow-2xl">
-            <h3 className="text-lg font-bold text-white mb-2">Create New Project</h3>
-            <p className="text-xs text-slate-400 mb-5">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 dark:bg-black/80 backdrop-blur-sm p-4 animate-in fade-in duration-200">
+          <div className="w-full max-w-md rounded-2xl border border-border bg-card p-6 shadow-2xl">
+            <h3 className="text-lg font-bold text-foreground mb-2">Create New Project</h3>
+            <p className="text-xs text-muted-foreground mb-5">
               A project contains multiple microservices and web applications.
             </p>
             <input
@@ -407,19 +406,19 @@ export default function DashboardPage() {
               placeholder="e.g. Ecommerce Platform"
               value={newProjectName}
               onChange={(e) => setNewProjectName(e.target.value)}
-              className="w-full rounded-lg border border-slate-800 bg-slate-950 px-3 py-2.5 text-sm text-slate-200 focus:border-blue-500 focus:outline-none mb-5"
+              className="w-full rounded-lg border border-border bg-background px-3 py-2.5 text-sm text-foreground focus:border-blue-500 focus:outline-none mb-5"
             />
             <div className="flex justify-end gap-3">
               <button
                 onClick={() => setShowNewProjectModal(false)}
-                className="px-4 py-2 rounded-lg border border-slate-800 text-xs font-medium text-slate-400 hover:bg-slate-800"
+                className="px-4 py-2 rounded-lg border border-border text-xs font-medium text-muted-foreground hover:bg-muted cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 onClick={() => createProjectMutation.mutate(newProjectName)}
                 disabled={!newProjectName.trim() || createProjectMutation.isPending}
-                className="px-4 py-2 rounded-lg bg-blue-600 text-xs font-semibold text-white hover:bg-blue-500 disabled:opacity-50"
+                className="px-4 py-2 rounded-lg bg-blue-600 text-xs font-semibold text-white hover:bg-blue-500 disabled:opacity-50 cursor-pointer"
               >
                 Create Project
               </button>

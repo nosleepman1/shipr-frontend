@@ -93,19 +93,19 @@ export default function TerminalLogs({ deploymentId, isLive = true }: TerminalLo
   };
 
   return (
-    <div className="flex flex-col rounded-xl border border-slate-800 bg-slate-950/90 shadow-2xl overflow-hidden font-mono text-xs">
+    <div className="flex flex-col rounded-xl border border-border bg-black/95 dark:bg-black shadow-2xl overflow-hidden font-mono text-xs">
       {/* Terminal Top Bar */}
-      <div className="flex items-center justify-between border-b border-slate-800 bg-slate-900/90 px-4 py-2.5">
+      <div className="flex items-center justify-between border-b border-border bg-card px-4 py-2.5">
         <div className="flex items-center gap-3">
           <div className="flex items-center gap-1.5">
             <span className="h-3 w-3 rounded-full bg-red-500/80 inline-block"></span>
             <span className="h-3 w-3 rounded-full bg-yellow-500/80 inline-block"></span>
             <span className="h-3 w-3 rounded-full bg-green-500/80 inline-block"></span>
           </div>
-          <div className="flex items-center gap-2 pl-2 border-l border-slate-700 text-slate-400">
-            <TerminalIcon className="h-3.5 w-3.5 text-blue-400" />
-            <span className="text-slate-200 font-medium">Build Output Stream</span>
-            <span className="text-[10px] text-slate-500">({deploymentId.slice(0, 8)})</span>
+          <div className="flex items-center gap-2 pl-2 border-l border-border text-muted-foreground">
+            <TerminalIcon className="h-3.5 w-3.5 text-blue-500" />
+            <span className="text-foreground font-medium">Build Output Stream</span>
+            <span className="text-[10px] text-muted-foreground">({deploymentId.slice(0, 8)})</span>
           </div>
         </div>
 

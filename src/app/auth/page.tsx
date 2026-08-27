@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Box, Lock, Mail, User as UserIcon, ArrowRight, Github, AlertCircle } from "lucide-react";
+import ThemeToggle from "@/components/ThemeToggle";
 import { api } from "@/lib/api";
 
 export default function AuthPage() {
@@ -41,9 +42,14 @@ export default function AuthPage() {
   };
 
   return (
-    <div className="relative min-h-screen bg-slate-950 flex flex-col items-center justify-center p-4 selection:bg-blue-500 selection:text-white">
+    <div className="relative min-h-screen bg-background text-foreground flex flex-col items-center justify-center p-4 selection:bg-blue-500 selection:text-white transition-colors">
+      {/* Top right theme toggle */}
+      <div className="absolute top-6 right-6 z-20">
+        <ThemeToggle />
+      </div>
+
       {/* Background ambient lighting */}
-      <div className="absolute -top-32 left-1/2 -translate-x-1/2 w-96 h-96 bg-blue-600/15 rounded-full blur-3xl pointer-events-none"></div>
+      <div className="absolute -top-32 left-1/2 -translate-x-1/2 w-96 h-96 bg-blue-600/10 dark:bg-blue-600/15 rounded-full blur-3xl pointer-events-none"></div>
 
       <div className="w-full max-w-md">
         {/* Header Branding */}
@@ -51,44 +57,46 @@ export default function AuthPage() {
           <div className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-500 shadow-lg shadow-blue-500/25 mb-3">
             <Box className="h-6 w-6 text-white" />
           </div>
-          <h2 className="text-2xl font-bold tracking-tight text-white">Welcome to Shipr</h2>
-          <p className="text-sm text-slate-400 mt-1">Self-Hosted PaaS Control Plane</p>
+          <h2 className="text-2xl font-bold tracking-tight text-foreground">Welcome to Shipr</h2>
+          <p className="text-sm text-muted-foreground mt-1">Self-Hosted PaaS Control Plane</p>
         </div>
 
         {/* Card */}
-        <div className="rounded-2xl border border-slate-800/80 bg-slate-900/70 p-7 shadow-2xl backdrop-blur-xl">
+        <div className="rounded-2xl border border-border bg-card p-7 shadow-2xl backdrop-blur-xl">
           {/* Tabs */}
-          <div className="grid grid-cols-2 rounded-lg bg-slate-950 p-1 mb-6 border border-slate-800/60">
+          <div className="grid grid-cols-2 gap-1 rounded-xl bg-muted p-1 mb-6 text-xs font-semibold">
             <button
+              type="button"
               onClick={() => {
                 setTab("login");
                 setError(null);
               }}
-              className={`py-2 text-sm font-semibold rounded-md transition-all ${
+              className={`rounded-lg py-2 transition-all cursor-pointer ${
                 tab === "login"
-                  ? "bg-slate-800 text-white shadow-sm"
-                  : "text-slate-400 hover:text-slate-200"
+                  ? "bg-card text-foreground shadow-sm"
+                  : "text-muted-foreground hover:text-foreground"
               }`}
             >
               Sign In
             </button>
             <button
+              type="button"
               onClick={() => {
                 setTab("register");
                 setError(null);
               }}
-              className={`py-2 text-sm font-semibold rounded-md transition-all ${
+              className={`rounded-lg py-2 transition-all cursor-pointer ${
                 tab === "register"
-                  ? "bg-slate-800 text-white shadow-sm"
-                  : "text-slate-400 hover:text-slate-200"
+                  ? "bg-card text-foreground shadow-sm"
+                  : "text-muted-foreground hover:text-foreground"
               }`}
             >
-              Create Account
+              Register
             </button>
           </div>
 
           {error && (
-            <div className="mb-5 flex items-center gap-2.5 rounded-lg bg-red-500/10 border border-red-500/20 p-3 text-xs text-red-400">
+            <div className="flex items-center gap-2 rounded-lg bg-red-500/10 border border-red-500/20 p-3 text-xs text-red-600 dark:text-red-400 mb-5">
               <AlertCircle className="h-4 w-4 shrink-0" />
               <span>{error}</span>
             </div>
@@ -97,47 +105,47 @@ export default function AuthPage() {
           <form onSubmit={handleSubmit} className="space-y-4">
             {tab === "register" && (
               <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1.5">Full Name</label>
+                <label className="block text-xs font-medium text-foreground mb-1.5">Full Name</label>
                 <div className="relative">
-                  <UserIcon className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
+                  <UserIcon className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
                   <input
                     type="text"
                     required
+                    placeholder="Jane Doe"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    placeholder="Ada Lovelace"
-                    className="w-full rounded-lg border border-slate-800 bg-slate-950/70 py-2.5 pl-9 pr-3 text-sm text-slate-200 placeholder:text-slate-600 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                    className="w-full rounded-lg border border-border bg-background py-2.5 pl-9 pr-3 text-sm text-foreground placeholder:text-muted-foreground focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
                   />
                 </div>
               </div>
             )}
 
             <div>
-              <label className="block text-xs font-medium text-slate-300 mb-1.5">Email Address</label>
+              <label className="block text-xs font-medium text-foreground mb-1.5">Email Address</label>
               <div className="relative">
-                <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
+                <Mail className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
                 <input
                   type="email"
                   required
+                  placeholder="developer@company.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="developer@example.com"
-                  className="w-full rounded-lg border border-slate-800 bg-slate-950/70 py-2.5 pl-9 pr-3 text-sm text-slate-200 placeholder:text-slate-600 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                  className="w-full rounded-lg border border-border bg-background py-2.5 pl-9 pr-3 text-sm text-foreground placeholder:text-muted-foreground focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-slate-300 mb-1.5">Password</label>
+              <label className="block text-xs font-medium text-foreground mb-1.5">Password</label>
               <div className="relative">
-                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
+                <Lock className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
                 <input
                   type="password"
                   required
+                  placeholder="••••••••"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="••••••••"
-                  className="w-full rounded-lg border border-slate-800 bg-slate-950/70 py-2.5 pl-9 pr-3 text-sm text-slate-200 placeholder:text-slate-600 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                  className="w-full rounded-lg border border-border bg-background py-2.5 pl-9 pr-3 text-sm text-foreground placeholder:text-muted-foreground focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
                 />
               </div>
             </div>
@@ -161,23 +169,23 @@ export default function AuthPage() {
           {/* Divider */}
           <div className="relative my-6 text-center">
             <div className="absolute inset-0 flex items-center">
-              <div className="w-full border-t border-slate-800"></div>
+              <div className="w-full border-t border-border"></div>
             </div>
-            <span className="relative bg-slate-900 px-3 text-xs text-slate-500">Or continue with</span>
+            <span className="relative bg-card px-3 text-xs text-muted-foreground">Or continue with</span>
           </div>
 
           {/* Social OAuth buttons */}
           <div className="grid grid-cols-2 gap-3">
             <a
               href="http://localhost:8080/api/v1/auth/oauth/github"
-              className="flex items-center justify-center gap-2 rounded-lg border border-slate-800 bg-slate-950/60 py-2 text-xs font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition-colors"
+              className="flex items-center justify-center gap-2 rounded-lg border border-border bg-card/60 py-2 text-xs font-medium text-foreground hover:bg-muted transition-colors cursor-pointer"
             >
               <Github className="h-4 w-4" />
               GitHub
             </a>
             <a
               href="http://localhost:8080/api/v1/auth/oauth/google"
-              className="flex items-center justify-center gap-2 rounded-lg border border-slate-800 bg-slate-950/60 py-2 text-xs font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition-colors"
+              className="flex items-center justify-center gap-2 rounded-lg border border-border bg-card/60 py-2 text-xs font-medium text-foreground hover:bg-muted transition-colors cursor-pointer"
             >
               <svg className="h-4 w-4" viewBox="0 0 24 24">
                 <path
